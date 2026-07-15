@@ -95,8 +95,9 @@
   .row:last-of-type{border-bottom:none;}
   .row input[type="text"]{
     flex:1.1;min-width:0;border:none;background:transparent;
-    font-size:14px;color:var(--ink);padding:6px 4px;
+    font-size:16px;color:var(--ink);padding:6px 4px;
     border-bottom:1px solid transparent;
+    -webkit-text-fill-color:var(--ink);
   }
   .row input[type="text"]:focus{outline:none;border-bottom:1px solid var(--jade);}
   .row .amount-wrap{
@@ -107,9 +108,10 @@
   .row .amount-prefix{font-size:13px;color:var(--ink-soft);}
   .row input[type="number"]{
     flex:1;min-width:0;border:none;background:transparent;
-    font-size:14px;color:var(--ink);padding:6px 2px;
+    font-size:16px;color:var(--ink);padding:6px 2px;
     text-align:right;font-family:'Noto Serif TC',serif;
     -moz-appearance:textfield;
+    -webkit-text-fill-color:var(--ink);
   }
   .row input[type="number"]::-webkit-outer-spin-button,
   .row input[type="number"]::-webkit-inner-spin-button{
@@ -202,9 +204,9 @@ function formatMoney(n){
 
 function scheduleSave(){
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => {
+  saveTimer = setTimeout(() => {
     try{
-      await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       showSavedHint();
     }catch(e){
       console.error('儲存失敗', e);
@@ -314,9 +316,9 @@ document.getElementById('addDebt').addEventListener('click', () => {
 
 async function init(){
   try{
-    const result = await window.storage.get(STORAGE_KEY, false);
-    if(result && result.value){
-      const parsed = JSON.parse(result.value);
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
       state.assets = Array.isArray(parsed.assets) ? parsed.assets : [];
       state.debts = Array.isArray(parsed.debts) ? parsed.debts : [];
     }
