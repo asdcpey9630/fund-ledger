@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>資金紀錄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F6F1E4;
+    --paper-line: #E4DAC1;
+    --ink: #2B2A25;
+    --ink-soft: #6F6A5C;
+    --jade: #3E6259;
+    --jade-deep: #2A443D;
+    --rust: #A5493A;
+    --rust-soft: #F3E3DE;
+    --gold: #B98A3A;
+    --card: #FFFDF7;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    font-family:'Noto Sans TC','PingFang TC',sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:28px 20px 20px;}
+  header{margin-bottom:20px;}
+  .eyebrow{
+    font-size:12px;letter-spacing:.18em;color:var(--ink-soft);
+    text-transform:uppercase;margin-bottom:4px;
+  }
+  h1{
+    font-family:'Noto Serif TC',serif;
+    font-weight:700;font-size:26px;margin:0;color:var(--jade-deep);
+  }
+  .subtitle{font-size:13px;color:var(--ink-soft);margin-top:6px;}
+
+  .summary{
+    background:var(--jade-deep);
+    color:#F6F1E4;
+    border-radius:14px;
+    padding:20px 22px;
+    margin-bottom:22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .summary::before{
+    content:"";
+    position:absolute;top:0;left:0;right:0;height:3px;
+    background:repeating-linear-gradient(90deg,var(--gold) 0 8px, transparent 8px 16px);
+    opacity:.6;
+  }
+  .summary-row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;font-size:13px;color:#D7D2C0;}
+  .summary-row span:last-child{font-family:'Noto Serif TC',serif;font-size:15px;color:#F6F1E4;}
+  .summary-divider{border-top:1px dashed rgba(246,241,228,.3);margin:10px 0;}
+  .summary-main{display:flex;justify-content:space-between;align-items:flex-end;padding-top:4px;}
+  .summary-main-label{font-size:13px;color:#CFE3DB;}
+  .summary-main-value{
+    font-family:'Noto Serif TC',serif;font-weight:700;font-size:30px;
+    letter-spacing:.01em;
+  }
+  .summary-main-value.negative{color:#E9B9AC;}
+  .summary-main-value.positive{color:#F6F1E4;}
+
+  .section{
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-radius:14px;
+    padding:16px 16px 8px;
+    margin-bottom:18px;
+  }
+  .section-head{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:10px;
+  }
+  .section-title{
+    font-family:'Noto Serif TC',serif;font-weight:700;font-size:15px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .dot.jade{background:var(--jade);}
+  .dot.rust{background:var(--rust);}
+  .section-total{font-size:13px;color:var(--ink-soft);}
+
+  .row{
+    display:flex;align-items:center;gap:8px;
+    padding:8px 0;border-bottom:1px dashed var(--paper-line);
+  }
+  .row:last-of-type{border-bottom:none;}
+  .row input[type="text"]{
+    flex:1.1;min-width:0;border:none;background:transparent;
+    font-size:14px;color:var(--ink);padding:6px 4px;
+    border-bottom:1px solid transparent;
+  }
+  .row input[type="text"]:focus{outline:none;border-bottom:1px solid var(--jade);}
+  .row .amount-wrap{
+    flex:1;display:flex;align-items:center;gap:2px;
+    border-bottom:1px solid transparent;
+  }
+  .row .amount-wrap:focus-within{border-bottom:1px solid var(--jade);}
+  .row .amount-prefix{font-size:13px;color:var(--ink-soft);}
+  .row input[type="number"]{
+    flex:1;min-width:0;border:none;background:transparent;
+    font-size:14px;color:var(--ink);padding:6px 2px;
+    text-align:right;font-family:'Noto Serif TC',serif;
+    -moz-appearance:textfield;
+  }
+  .row input[type="number"]::-webkit-outer-spin-button,
+  .row input[type="number"]::-webkit-inner-spin-button{
+    -webkit-appearance:none;margin:0;
+  }
+  .row input[type="number"]:focus{outline:none;}
+  .row button.del{
+    border:none;background:transparent;color:var(--ink-soft);
+    cursor:pointer;font-size:16px;line-height:1;padding:6px;
+    flex-shrink:0;border-radius:6px;
+  }
+  .row button.del:hover{color:var(--rust);background:var(--rust-soft);}
+
+  .add-btn{
+    width:100%;border:1px dashed var(--paper-line);background:transparent;
+    color:var(--ink-soft);font-size:13px;padding:10px;border-radius:10px;
+    cursor:pointer;margin:10px 0 12px;font-family:inherit;
+  }
+  .add-btn:hover{border-color:var(--jade);color:var(--jade);}
+
+  .empty{font-size:13px;color:var(--ink-soft);padding:14px 0;text-align:center;}
+
+  footer{
+    text-align:center;font-size:11px;color:var(--ink-soft);
+    margin-top:24px;
+  }
+  .save-hint{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    font-size:12px;color:var(--ink-soft);margin-top:6px;
+    opacity:0;transition:opacity .3s;
+  }
+  .save-hint.show{opacity:1;}
+  .save-hint .tick{color:var(--jade);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Fund Ledger</div>
+    <h1>資金紀錄</h1>
+    <div class="subtitle">記下每個帳戶的餘額，扣掉信用卡待繳，看看目前能動用多少</div>
+  </header>
+
+  <div class="summary">
+    <div class="summary-row"><span>帳戶資金合計</span><span id="totalAssets">$0</span></div>
+    <div class="summary-row"><span>信用卡待繳合計</span><span id="totalDebt">$0</span></div>
+    <div class="summary-divider"></div>
+    <div class="summary-main">
+      <span class="summary-main-label">可運用資金</span>
+      <span class="summary-main-value positive" id="available">$0</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title"><span class="dot jade"></span>帳戶資金</div>
+      <div class="section-total" id="assetsSubTotal">$0</div>
+    </div>
+    <div id="assetRows"></div>
+    <button class="add-btn" id="addAsset">+ 新增帳戶</button>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title"><span class="dot rust"></span>信用卡待繳</div>
+      <div class="section-total" id="debtSubTotal">$0</div>
+    </div>
+    <div id="debtRows"></div>
+    <button class="add-btn" id="addDebt">+ 新增信用卡</button>
+  </div>
+
+  <footer>
+    資料會自動儲存在這個 app 裡
+    <div class="save-hint" id="saveHint"><span class="tick">✓</span> 已儲存</div>
+  </footer>
+</div>
+
+<script>
+const STORAGE_KEY = 'fund-ledger-data';
+let state = { assets: [], debts: [] };
+let saveTimer = null;
+let hintTimer = null;
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function formatMoney(n){
+  const num = Math.round(Number(n) || 0);
+  return '$' + num.toLocaleString('zh-TW');
+}
+
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+      showSavedHint();
+    }catch(e){
+      console.error('儲存失敗', e);
+    }
+  }, 350);
+}
+
+function showSavedHint(){
+  const hint = document.getElementById('saveHint');
+  hint.classList.add('show');
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => hint.classList.remove('show'), 1200);
+}
+
+function render(){
+  renderRows('assetRows', state.assets, 'asset');
+  renderRows('debtRows', state.debts, 'debt');
+  recalc();
+}
+
+function renderRows(containerId, list, kind){
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  if(list.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = kind === 'asset' ? '還沒有帳戶，點下方新增' : '還沒有信用卡，點下方新增';
+    container.appendChild(empty);
+    return;
+  }
+  list.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'row';
+
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.placeholder = kind === 'asset' ? '帳戶名稱，如：中信活存' : '信用卡名稱，如：國泰 CUBE';
+    nameInput.value = item.name;
+    nameInput.addEventListener('input', e => {
+      item.name = e.target.value;
+      scheduleSave();
+    });
+
+    const amountWrap = document.createElement('div');
+    amountWrap.className = 'amount-wrap';
+    const prefix = document.createElement('span');
+    prefix.className = 'amount-prefix';
+    prefix.textContent = '$';
+    const amountInput = document.createElement('input');
+    amountInput.type = 'number';
+    amountInput.inputMode = 'decimal';
+    amountInput.placeholder = '0';
+    amountInput.value = item.amount === 0 ? '' : item.amount;
+    amountInput.addEventListener('input', e => {
+      item.amount = parseFloat(e.target.value) || 0;
+      recalc();
+      scheduleSave();
+    });
+    amountWrap.appendChild(prefix);
+    amountWrap.appendChild(amountInput);
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'del';
+    delBtn.setAttribute('aria-label', '刪除');
+    delBtn.textContent = '✕';
+    delBtn.addEventListener('click', () => {
+      const arr = kind === 'asset' ? state.assets : state.debts;
+      const idx = arr.findIndex(x => x.id === item.id);
+      if(idx > -1) arr.splice(idx, 1);
+      render();
+      scheduleSave();
+    });
+
+    row.appendChild(nameInput);
+    row.appendChild(amountWrap);
+    row.appendChild(delBtn);
+    container.appendChild(row);
+  });
+}
+
+function recalc(){
+  const totalAssets = state.assets.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const totalDebt = state.debts.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const available = totalAssets - totalDebt;
+
+  document.getElementById('totalAssets').textContent = formatMoney(totalAssets);
+  document.getElementById('totalDebt').textContent = formatMoney(totalDebt);
+  document.getElementById('assetsSubTotal').textContent = formatMoney(totalAssets);
+  document.getElementById('debtSubTotal').textContent = formatMoney(totalDebt);
+
+  const availEl = document.getElementById('available');
+  availEl.textContent = formatMoney(available);
+  availEl.classList.toggle('negative', available < 0);
+  availEl.classList.toggle('positive', available >= 0);
+}
+
+document.getElementById('addAsset').addEventListener('click', () => {
+  state.assets.push({ id: uid(), name: '', amount: 0 });
+  render();
+  scheduleSave();
+});
+document.getElementById('addDebt').addEventListener('click', () => {
+  state.debts.push({ id: uid(), name: '', amount: 0 });
+  render();
+  scheduleSave();
+});
+
+async function init(){
+  try{
+    const result = await window.storage.get(STORAGE_KEY, false);
+    if(result && result.value){
+      const parsed = JSON.parse(result.value);
+      state.assets = Array.isArray(parsed.assets) ? parsed.assets : [];
+      state.debts = Array.isArray(parsed.debts) ? parsed.debts : [];
+    }
+  }catch(e){
+    state = { assets: [], debts: [] };
+  }
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
