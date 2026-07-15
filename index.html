@@ -196,6 +196,19 @@ let hintTimer = null;
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
+function evalExpr(str){
+  if(str === null || str === undefined) return 0;
+  const trimmed = String(str).trim();
+  if(trimmed === '') return 0;
+  if(!/^[0-9+\-*/(). ]+$/.test(trimmed)) return NaN;
+  try{
+    const val = Function('"use strict"; return (' + trimmed + ')')();
+    return (typeof val === 'number' && isFinite(val)) ? val : NaN;
+  }catch(e){
+    return NaN;
+  }
+}
+
 function formatMoney(n){
   const num = Math.round(Number(n) || 0);
   return '$' + num.toLocaleString('zh-TW');
@@ -264,12 +277,22 @@ function renderRows(containerId, list, kind){
     prefix.className = 'amount-prefix';
     prefix.textContent = '$';
     const amountInput = document.createElement('input');
-    amountInput.type = 'number';
+    amountInput.type = 'text';
     amountInput.inputMode = 'decimal';
-    amountInput.placeholder = '0';
-    amountInput.value = item.amount === 0 ? '' : item.amount;
+    amountInput.placeholder = '0 或 500+300';
+    amountInput.value = (item.amount === 0 || item.amount === '0') ? '' : item.amount;
     amountInput.addEventListener('input', e => {
-      item.amount = parseFloat(e.target.value) || 0;
+      item.amount = e.target.value;
+      recalc();
+      scheduleSave();
+    });
+    amountInput.addEventListener('blur', e => {
+      const val = evalExpr(e.target.value);
+      if(!isNaN(val)){
+        const rounded = Math.round(val * 100) / 100;
+        item.amount = rounded;
+        e.target.value = rounded === 0 ? '' : rounded;
+      }
       recalc();
       scheduleSave();
     });
@@ -298,8 +321,8 @@ function renderRows(containerId, list, kind){
 }
 
 function recalc(){
-  const totalAssets = state.assets.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-  const totalDebt = state.debts.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const totalAssets = state.assets.reduce((s, x) => { const v = evalExpr(x.amount); return s + (isNaN(v) ? 0 : v); }, 0);
+  const totalDebt = state.debts.reduce((s, x) => { const v = evalExpr(x.amount); return s + (isNaN(v) ? 0 : v); }, 0);
   const available = totalAssets - totalDebt;
 
   document.getElementById('totalAssets').textContent = formatMoney(totalAssets);
