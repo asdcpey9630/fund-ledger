@@ -2,11 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>資金紀錄</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --paper: #F6F1E4;
@@ -24,7 +21,7 @@
   body{
     margin:0;
     background:var(--paper);
-    font-family:'Noto Sans TC','PingFang TC',sans-serif;
+    font-family:'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif;
     color:var(--ink);
     min-height:100vh;
     padding-bottom:60px;
@@ -36,7 +33,7 @@
     text-transform:uppercase;margin-bottom:4px;
   }
   h1{
-    font-family:'Noto Serif TC',serif;
+    font-family:'PingFang TC',serif;
     font-weight:700;font-size:26px;margin:0;color:var(--jade-deep);
   }
   .subtitle{font-size:13px;color:var(--ink-soft);margin-top:6px;}
@@ -57,12 +54,12 @@
     opacity:.6;
   }
   .summary-row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;font-size:13px;color:#D7D2C0;}
-  .summary-row span:last-child{font-family:'Noto Serif TC',serif;font-size:15px;color:#F6F1E4;}
+  .summary-row span:last-child{font-family:'PingFang TC',serif;font-size:15px;color:#F6F1E4;}
   .summary-divider{border-top:1px dashed rgba(246,241,228,.3);margin:10px 0;}
   .summary-main{display:flex;justify-content:space-between;align-items:flex-end;padding-top:4px;}
   .summary-main-label{font-size:13px;color:#CFE3DB;}
   .summary-main-value{
-    font-family:'Noto Serif TC',serif;font-weight:700;font-size:30px;
+    font-family:'PingFang TC',serif;font-weight:700;font-size:30px;
     letter-spacing:.01em;
   }
   .summary-main-value.negative{color:#E9B9AC;}
@@ -80,7 +77,7 @@
     margin-bottom:10px;
   }
   .section-title{
-    font-family:'Noto Serif TC',serif;font-weight:700;font-size:15px;
+    font-family:'PingFang TC',serif;font-weight:700;font-size:15px;
     display:flex;align-items:center;gap:8px;
   }
   .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
@@ -89,29 +86,31 @@
   .section-total{font-size:13px;color:var(--ink-soft);}
 
   .row{
-    display:flex;align-items:center;gap:8px;
-    padding:8px 0;border-bottom:1px dashed var(--paper-line);
+    padding:10px 0;border-bottom:1px dashed var(--paper-line);
   }
   .row:last-of-type{border-bottom:none;}
+  .row-name{
+    display:flex;align-items:center;gap:8px;margin-bottom:8px;
+  }
   .row input[type="text"]{
-    flex:1.8;min-width:0;border:none;background:transparent;
-    font-size:16px;color:var(--ink);padding:8px 4px;
-    border-bottom:1px solid transparent;
-    -webkit-text-fill-color:var(--ink);
+    flex:1;width:100%;min-width:0;background:var(--paper);
+    font-size:16px;color:var(--ink);padding:10px 12px;
+    border:1px solid var(--paper-line);border-radius:8px;
   }
-  .row input[type="text"]:focus{outline:none;border-bottom:1px solid var(--jade);}
+  .row input[type="text"]:focus{outline:none;border-color:var(--jade);}
+  .row-amount{display:flex;align-items:center;gap:8px;}
   .row .amount-wrap{
-    flex:0.85;display:flex;align-items:center;gap:2px;
-    border-bottom:1px solid transparent;
+    flex:1;display:flex;align-items:center;gap:4px;
+    background:var(--paper);border:1px solid var(--paper-line);
+    border-radius:8px;padding:2px 10px;
   }
-  .row .amount-wrap:focus-within{border-bottom:1px solid var(--jade);}
+  .row .amount-wrap:focus-within{border-color:var(--jade);}
   .row .amount-prefix{font-size:13px;color:var(--ink-soft);}
   .row input[type="number"]{
     flex:1;min-width:0;border:none;background:transparent;
-    font-size:16px;color:var(--ink);padding:6px 2px;
-    text-align:right;font-family:'Noto Serif TC',serif;
+    font-size:16px;color:var(--ink);padding:8px 2px;
+    text-align:right;font-family:'PingFang TC',serif;
     -moz-appearance:textfield;
-    -webkit-text-fill-color:var(--ink);
   }
   .row input[type="number"]::-webkit-outer-spin-button,
   .row input[type="number"]::-webkit-inner-spin-button{
@@ -120,7 +119,7 @@
   .row input[type="number"]:focus{outline:none;}
   .row button.del{
     border:none;background:transparent;color:var(--ink-soft);
-    cursor:pointer;font-size:16px;line-height:1;padding:6px;
+    cursor:pointer;font-size:16px;line-height:1;padding:10px;
     flex-shrink:0;border-radius:6px;
   }
   .row button.del:hover{color:var(--rust);background:var(--rust-soft);}
@@ -241,20 +240,24 @@ function renderRows(containerId, list, kind){
     const row = document.createElement('div');
     row.className = 'row';
 
+    const nameLine = document.createElement('div');
+    nameLine.className = 'row-name';
     const nameInput = document.createElement('input');
     nameInput.type = 'text';
     nameInput.autocomplete = 'off';
     nameInput.setAttribute('autocorrect', 'off');
     nameInput.setAttribute('autocapitalize', 'off');
     nameInput.setAttribute('spellcheck', 'false');
-    nameInput.name = 'fund-item-name-' + item.id;
     nameInput.placeholder = kind === 'asset' ? '帳戶名稱，如：中信活存' : '信用卡名稱，如：國泰 CUBE';
     nameInput.value = item.name;
     nameInput.addEventListener('input', e => {
       item.name = e.target.value;
       scheduleSave();
     });
+    nameLine.appendChild(nameInput);
 
+    const amountLine = document.createElement('div');
+    amountLine.className = 'row-amount';
     const amountWrap = document.createElement('div');
     amountWrap.className = 'amount-wrap';
     const prefix = document.createElement('span');
@@ -285,9 +288,11 @@ function renderRows(containerId, list, kind){
       scheduleSave();
     });
 
-    row.appendChild(nameInput);
-    row.appendChild(amountWrap);
-    row.appendChild(delBtn);
+    amountLine.appendChild(amountWrap);
+    amountLine.appendChild(delBtn);
+
+    row.appendChild(nameLine);
+    row.appendChild(amountLine);
     container.appendChild(row);
   });
 }
