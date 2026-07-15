@@ -94,14 +94,14 @@
   }
   .row:last-of-type{border-bottom:none;}
   .row input[type="text"]{
-    flex:1.1;min-width:0;border:none;background:transparent;
-    font-size:16px;color:var(--ink);padding:6px 4px;
+    flex:1.8;min-width:0;border:none;background:transparent;
+    font-size:16px;color:var(--ink);padding:8px 4px;
     border-bottom:1px solid transparent;
     -webkit-text-fill-color:var(--ink);
   }
   .row input[type="text"]:focus{outline:none;border-bottom:1px solid var(--jade);}
   .row .amount-wrap{
-    flex:1;display:flex;align-items:center;gap:2px;
+    flex:0.85;display:flex;align-items:center;gap:2px;
     border-bottom:1px solid transparent;
   }
   .row .amount-wrap:focus-within{border-bottom:1px solid var(--jade);}
@@ -243,6 +243,11 @@ function renderRows(containerId, list, kind){
 
     const nameInput = document.createElement('input');
     nameInput.type = 'text';
+    nameInput.autocomplete = 'off';
+    nameInput.setAttribute('autocorrect', 'off');
+    nameInput.setAttribute('autocapitalize', 'off');
+    nameInput.setAttribute('spellcheck', 'false');
+    nameInput.name = 'fund-item-name-' + item.id;
     nameInput.placeholder = kind === 'asset' ? '帳戶名稱，如：中信活存' : '信用卡名稱，如：國泰 CUBE';
     nameInput.value = item.name;
     nameInput.addEventListener('input', e => {
