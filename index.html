@@ -189,6 +189,16 @@ let hintTimer = null;
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
+function insertAtCursor(input, char){
+  const start = input.selectionStart !== null ? input.selectionStart : input.value.length;
+  const end = input.selectionEnd !== null ? input.selectionEnd : input.value.length;
+  input.value = input.value.slice(0, start) + char + input.value.slice(end);
+  input.focus();
+  const pos = start + char.length;
+  input.setSelectionRange(pos, pos);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
 function evalExpr(str){
   if(str === null || str === undefined) return 0;
   const trimmed = String(str).trim();
@@ -268,7 +278,7 @@ function renderRows(containerId, list, kind){
     const amountInput = document.createElement('input');
     amountInput.type = 'text';
     amountInput.className = 'amount-input';
-    amountInput.inputMode = 'decimal';
+    amountInput.inputMode = 'text';
     amountInput.placeholder = '0 或 500+300';
     amountInput.value = (item.amount === 0 || item.amount === '0') ? '' : item.amount;
     amountInput.addEventListener('input', e => {
