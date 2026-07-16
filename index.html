@@ -86,37 +86,30 @@
   .section-total{font-size:13px;color:var(--ink-soft);}
 
   .row{
+    display:flex;align-items:center;gap:8px;
     padding:10px 0;border-bottom:1px dashed var(--paper-line);
   }
   .row:last-of-type{border-bottom:none;}
-  .row-name{
-    display:flex;align-items:center;gap:8px;margin-bottom:8px;
-  }
-  .row input[type="text"]{
-    flex:1;width:100%;min-width:0;background:var(--paper);
+  .row input.name-input{
+    flex:1;min-width:0;background:var(--paper);
     font-size:16px;color:var(--ink);padding:10px 12px;
     border:1px solid var(--paper-line);border-radius:8px;
   }
-  .row input[type="text"]:focus{outline:none;border-color:var(--jade);}
-  .row-amount{display:flex;align-items:center;gap:8px;}
+  .row input.name-input:focus{outline:none;border-color:var(--jade);}
   .row .amount-wrap{
-    flex:1;display:flex;align-items:center;gap:4px;
+    flex:1;min-width:0;display:flex;align-items:center;gap:4px;
     background:var(--paper);border:1px solid var(--paper-line);
     border-radius:8px;padding:2px 10px;
   }
   .row .amount-wrap:focus-within{border-color:var(--jade);}
   .row .amount-prefix{font-size:13px;color:var(--ink-soft);}
-  .row input[type="number"]{
+  .row input.amount-input{
     flex:1;min-width:0;border:none;background:transparent;
     font-size:16px;color:var(--ink);padding:8px 2px;
     text-align:right;font-family:'PingFang TC',serif;
-    -moz-appearance:textfield;
+    -webkit-appearance:none;appearance:none;
   }
-  .row input[type="number"]::-webkit-outer-spin-button,
-  .row input[type="number"]::-webkit-inner-spin-button{
-    -webkit-appearance:none;margin:0;
-  }
-  .row input[type="number"]:focus{outline:none;}
+  .row input.amount-input:focus{outline:none;}
   .row button.del{
     border:none;background:transparent;color:var(--ink-soft);
     cursor:pointer;font-size:16px;line-height:1;padding:10px;
@@ -253,10 +246,9 @@ function renderRows(containerId, list, kind){
     const row = document.createElement('div');
     row.className = 'row';
 
-    const nameLine = document.createElement('div');
-    nameLine.className = 'row-name';
     const nameInput = document.createElement('input');
     nameInput.type = 'text';
+    nameInput.className = 'name-input';
     nameInput.autocomplete = 'off';
     nameInput.setAttribute('autocorrect', 'off');
     nameInput.setAttribute('autocapitalize', 'off');
@@ -267,10 +259,7 @@ function renderRows(containerId, list, kind){
       item.name = e.target.value;
       scheduleSave();
     });
-    nameLine.appendChild(nameInput);
 
-    const amountLine = document.createElement('div');
-    amountLine.className = 'row-amount';
     const amountWrap = document.createElement('div');
     amountWrap.className = 'amount-wrap';
     const prefix = document.createElement('span');
@@ -278,6 +267,7 @@ function renderRows(containerId, list, kind){
     prefix.textContent = '$';
     const amountInput = document.createElement('input');
     amountInput.type = 'text';
+    amountInput.className = 'amount-input';
     amountInput.inputMode = 'decimal';
     amountInput.placeholder = '0 或 500+300';
     amountInput.value = (item.amount === 0 || item.amount === '0') ? '' : item.amount;
@@ -311,11 +301,9 @@ function renderRows(containerId, list, kind){
       scheduleSave();
     });
 
-    amountLine.appendChild(amountWrap);
-    amountLine.appendChild(delBtn);
-
-    row.appendChild(nameLine);
-    row.appendChild(amountLine);
+    row.appendChild(nameInput);
+    row.appendChild(amountWrap);
+    row.appendChild(delBtn);
     container.appendChild(row);
   });
 }
